@@ -1,0 +1,213 @@
+<!DOCTYPE html> <!-- Declares this document as HTML5 -->
+
+<html lang="en"> <!-- Root element of the page and language is English -->
+
+<head>
+<meta charset="UTF-8"> <!-- Allows special characters to display correctly -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- Makes layout responsive on phones -->
+<title>Gideon Wise Calc</title> <!-- Title shown on browser tab -->
+
+<style>
+
+/* ===== BODY STYLING ===== */
+body {
+    display: flex; /* Enables Flexbox layout */
+    justify-content: center; /* Centers content horizontally */
+    align-items: center; /* Centers content vertically */
+    height: 100vh; /* Makes body take full screen height */
+    background: linear-gradient(135deg, #141e30, #243b55); /* Gradient background */
+    font-family: 'Segoe UI', sans-serif; /* Sets modern font */
+}
+
+/* ===== CALCULATOR CONTAINER ===== */
+.calculator {
+    background: #1f2a38; /* Dark background */
+    padding: 25px; /* Space inside container */
+    border-radius: 20px; /* Rounded corners */
+    width: 340px; /* Fixed width */
+    box-shadow: 0 20px 40px rgba(0,0,0,0.5); /* Shadow for depth */
+    animation: fadeIn 0.8s ease-in-out; /* Animation when loading */
+}
+
+/* ===== FADE-IN ANIMATION ===== */
+@keyframes fadeIn {
+    from { 
+        opacity: 0; /* Start invisible */
+        transform: scale(0.9); /* Slightly smaller */
+    }
+    to { 
+        opacity: 2; /* Fully visible */
+        transform: scale(1); /* Normal size */
+    }
+}
+
+/* ===== TITLE STYLING ===== */
+.title {
+    text-align: center; /* Centers text */
+    font-size: 22px; /* Text size */
+    font-weight: bold; /* Makes text bold */
+    letter-spacing: 2px; /* Space between letters */
+    margin-bottom: 20px; /* Space below title */
+    color: #00f2ff; /* Neon blue color */
+    text-shadow: 0 0 10px #00f2ff; /* Glow effect */
+    animation: glow 1s infinite alternate; /* Continuous glowing animation */
+}
+
+/* ===== GLOW ANIMATION ===== */
+@keyframes glow {
+    from { text-shadow: 0 0 20px #00f2ff; } /* Soft glow */
+    to { text-shadow: 0 0 20px #00f2ff, 0 0 30px #00f2ff; } /* Strong glow */
+}
+
+/* ===== DISPLAY SCREEN ===== */
+#display {
+    width: 100%; /* Full width */
+    height: 60px; /* Height of display */
+    font-size: 26px; /* Big numbers */
+    text-align: right; /* Numbers align right like real calculator */
+    padding: 10px; /* Inner spacing */
+    border: none; /* Removes default border */
+    border-radius: 12px; /* Rounded corners */
+    margin-bottom: 15px; /* Space below */
+    background: #0f1722; /* Dark background */
+    color: #00ffcc; /* Neon green text */
+    box-shadow: inset 0 0 10px rgba(0,0,0,0.6); /* Inner shadow */
+}
+
+/* ===== BUTTON GRID ===== */
+.buttons {
+    display: grid; /* Use grid layout */
+    grid-template-columns: repeat(4, 1fr); /* 4 equal columns */
+    gap: 12px; /* Space between buttons */
+}
+
+/* ===== GENERAL BUTTON STYLE ===== */
+button {
+    padding: 18px; /* Space inside button */
+    font-size: 18px; /* Text size */
+    border: none; /* Remove border */
+    border-radius: 12px; /* Rounded edges */
+    cursor: pointer; /* Pointer on hover */
+    background: #2f3e52; /* Default color */
+    color: white; /* White text */
+    transition: all 0.2s ease; /* Smooth animation */
+}
+
+/* Hover effect */
+button:hover {
+    transform: translateY(-3px); /* Moves button up slightly */
+    box-shadow: 0 8px 15px rgba(0,0,0,0.4); /* Adds shadow */
+}
+
+/* Click effect */
+button:active {
+    transform: scale(0.95); /* Shrinks button slightly */
+}
+
+/* Special button colors */
+.operator { background: #ff9f43; } /* Orange for operators */
+.equal { background: #2ed573; } /* Green for equal */
+.clear { background: #ff4757; } /* Red for clear */
+.delete { background: #3742fa; } /* Blue for delete */
+
+</style>
+</head>
+
+<body>
+
+<div class="calculator"> <!-- Main calculator container -->
+
+    <div class="title">GIDEON WISE CALC</div> <!-- Animated heading -->
+
+    <input type="text" id="display" disabled> 
+    <!-- Disabled prevents manual typing -->
+
+    <div class="buttons">
+
+        <!-- Number buttons -->
+        <button onclick="appendNumber('7')">7</button>
+        <button onclick="appendNumber('8')">8</button>
+        <button onclick="appendNumber('9')">9</button>
+        <button class="operator" onclick="appendOperator('/')">/</button>
+
+        <button onclick="appendNumber('4')">4</button>
+        <button onclick="appendNumber('5')">5</button>
+        <button onclick="appendNumber('6')">6</button>
+        <button class="operator" onclick="appendOperator('*')">*</button>
+
+        <button onclick="appendNumber('1')">1</button>
+        <button onclick="appendNumber('2')">2</button>
+        <button onclick="appendNumber('3')">3</button>
+        <button class="operator" onclick="appendOperator('-')">-</button>
+
+        <button onclick="appendNumber('0')">0</button>
+        <button onclick="appendNumber('.')">.</button>
+        <button class="equal" onclick="calculate()">=</button>
+        <button class="operator" onclick="appendOperator('+')">+</button>
+
+        <button class="clear" onclick="clearDisplay()">C</button>
+        <button class="delete" onclick="deleteLast()">DEL</button>
+
+    </div>
+</div>
+
+<script>
+
+/* ===== JAVASCRIPT LOGIC ===== */
+
+// Get display element from the page
+let display = document.getElementById("display");
+
+// Variable that tracks if calculation just happened
+let justCalculated = false;
+
+/* Function to add numbers to display */
+function appendNumber(number) {
+
+    // If we just calculated result, start fresh
+    if (justCalculated) {
+        display.value = ""; // Clear old result
+        justCalculated = false; // Reset flag
+    }
+
+    display.value += number; // Add new number to display
+}
+
+/* Function to add operator */
+function appendOperator(operator) {
+
+    justCalculated = false; // Allow continued expression
+    display.value += operator; // Add operator to display
+}
+
+/* Function to calculate result */
+function calculate() {
+    try {
+        display.value = eval(display.value); 
+        // eval evaluates the math expression
+
+        justCalculated = true; 
+        // Mark that calculation just happened
+
+    } catch {
+        display.value = "Error"; // If invalid expression
+        justCalculated = true; // Reset input on next press
+    }
+}
+
+/* Function to clear everything */
+function clearDisplay() {
+    display.value = ""; // Empty display
+    justCalculated = false; // Reset state
+}
+
+/* Function to delete last character */
+function deleteLast() {
+    display.value = display.value.slice(0, -1);
+    // slice removes the last character
+}
+
+</script>
+
+</body>
+</html>
